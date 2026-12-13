@@ -7,18 +7,33 @@ const __dirname = path.dirname(__filename);
 
 const serverPath = path.join(__dirname, "server.js");
 
-const mcpAdapter = new MCPAdapter({
-  servers: {
-    automate: {
-      transport: "stdio",
-      command: process.execPath,
-      args: [serverPath],
-    },
-  },
-});
+let mcpAdapter;
+
+function getMCPAdapter() {
+  if (!mcpAdapter) {
+    const childEnv = Object.fromEntries(
+      Object.entries(process.env).filter(
+        ([, value]) => typeof value === "string"
+      )
+    );
+
+    mcpAdapter = new MCPAdapter({
+      servers: {
+        automate: {
+          transport: "stdio",
+          command: process.execPath,
+          args: [serverPath],
+          env: childEnv,
+        },
+      },
+    });
+  }
+
+  return mcpAdapter;
+}
 
 export async function getMCPTools() {
-  const tools = await mcpAdapter.listTools();
+  const tools = await getMCPAdapter().listTools();
 
   console.log(
     "Loaded MCP tools:",
@@ -29,5 +44,7 @@ export async function getMCPTools() {
 }
 
 export async function closeMCPAdapter() {
-  await mcpAdapter.close();
+  if (mcpAdapter) {
+    await mcpAdapter.close();
+  }
 }
