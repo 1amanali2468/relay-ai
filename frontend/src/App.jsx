@@ -9,6 +9,7 @@ import CreateAgent from './pages/CreateAgent';
 import Agents from './pages/Agents';
 import Integrations from './pages/Integration';
 import Pricing from './pages/Pricing';
+import Legal from './pages/Legal';
 
 function App() {
   useFetchMe();
@@ -68,6 +69,8 @@ function App() {
           user ? <Pricing user={user} /> : <Login />
         }
       />
+      <Route path="/privacy" element={<Legal type="privacy" />} />
+      <Route path="/terms" element={<Legal type="terms" />} />
       <Route
         path="/"
         element={
